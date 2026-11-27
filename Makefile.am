@@ -1,5 +1,5 @@
 # Makefile.am -- Backtrace Makefile.
-# Copyright (C) 2012-2024 Free Software Foundation, Inc.
+# Copyright (C) 2012-2026 Free Software Foundation, Inc.
 
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions are
@@ -132,6 +132,23 @@ libbacktrace_noformat_la_SOURCES = $(libbacktrace_la_SOURCES)
 libbacktrace_noformat_la_LIBADD = $(BACKTRACE_FILE) $(VIEW_FILE) $(ALLOC_FILE)
 
 libbacktrace_noformat_la_DEPENDENCIES = $(libbacktrace_noformat_la_LIBADD)
+
+if HAVE_ELF
+if HAVE_OBJCOPY_STRIPDEBUG
+
+strippedtest_SOURCES = strippedtest.c testlib.c
+strippedtest_CFLAGS = $(libbacktrace_TEST_CFLAGS) -O
+strippedtest_LDFLAGS = $(libbacktrace_testing_ldflags) -all-static
+strippedtest_LDADD = libbacktrace.la
+
+check_PROGRAMS += strippedtest
+MAKETESTS += strippedtest_stripped
+
+%_stripped: %
+	$(OBJCOPY) --strip-debug $< $@
+
+endif HAVE_OBJCOPY_STRIPDEBUG
+endif HAVE_ELF
 
 if HAVE_ELF
 if HAVE_OBJCOPY_DEBUGLINK
@@ -345,6 +362,13 @@ MAKETESTS += btest_dwz_gnudebuglink
 endif HAVE_OBJCOPY_DEBUGLINK
 
 endif HAVE_DWZ
+
+mdtest_SOURCES = mdtest.c testlib.c
+mdtest_CFLAGS = $(libbacktrace_TEST_CFLAGS) -O
+mdtest_LDFLAGS = $(libbacktrace_testing_ldflags)
+mdtest_LDADD = libbacktrace.la
+
+BUILDTESTS += mdtest
 
 stest_SOURCES = stest.c
 stest_CFLAGS = $(libbacktrace_TEST_CFLAGS)
